@@ -80,11 +80,16 @@ export class ObstacleField {
   }
 
   // Hitbox of an item, shaved in a little so near-misses feel fair.
+  // Hanging hazards (knives, rolling pin) are drawn so their lowest point
+  // sits between the standing turkey's head (y 408) and the ducking turkey's
+  // head (y 432): standing is hit, ducking slides under.
   box(item) {
     if (item.type === 'pickup') return { x: item.x + 4, y: item.y + 4, w: item.w - 8, h: item.h - 8 };
-    if (item.beat === 'duck') {
-      // Hanging knives: only the lower half can hit a standing turkey.
-      return { x: item.x + 6, y: GROUND_Y - item.h + 26, w: item.w - 12, h: item.h - 26 };
+    if (item.kind === 'knifeRack') {
+      return { x: item.x + 6, y: GROUND_Y - 64, w: item.w - 12, h: 24 };
+    }
+    if (item.kind === 'rollingPin') {
+      return { x: item.x + 6, y: GROUND_Y - 59, w: item.w - 12, h: 18 };
     }
     return { x: item.x + 5, y: GROUND_Y - item.h + 4, w: item.w - 10, h: item.h - 4 };
   }
@@ -204,35 +209,37 @@ export class ObstacleField {
       ctx.quadraticCurveTo(x + item.w / 2 + 4, top - 16, x + item.w / 2 - 4, top - 26);
       ctx.stroke();
     } else if (item.kind === 'knifeRack') {
-      // A rack of carving knives hanging low: duck under it.
+      // A rack of carving knives hanging low: duck under it. The blades end
+      // at y 420 — below a standing turkey's head (408) and above a ducking
+      // turkey's head (432).
       ctx.fillStyle = '#6b4a2a';
-      ctx.fillRect(x, GROUND_Y - item.h - 46, item.w, 8);
-      ctx.fillRect(x + 4, GROUND_Y - item.h - 46, 4, 52);
-      ctx.fillRect(x + item.w - 8, GROUND_Y - item.h - 46, 4, 52);
+      ctx.fillRect(x, GROUND_Y - 90, item.w, 8);
+      ctx.fillRect(x + 4, GROUND_Y - 90, 4, 52);
+      ctx.fillRect(x + item.w - 8, GROUND_Y - 90, 4, 52);
       for (let i = 0; i < 3; i++) {
         const kx = x + 8 + i * 13;
         ctx.fillStyle = '#5a4632';
-        ctx.fillRect(kx - 2, GROUND_Y - item.h - 38, 5, 12);
+        ctx.fillRect(kx - 2, GROUND_Y - 82, 5, 12);
         ctx.fillStyle = '#e8e8f0';
         ctx.beginPath();
-        ctx.moveTo(kx - 3, GROUND_Y - item.h - 26);
-        ctx.lineTo(kx + 3, GROUND_Y - item.h - 26);
-        ctx.lineTo(kx, GROUND_Y - item.h + 4);
+        ctx.moveTo(kx - 3, GROUND_Y - 64);
+        ctx.lineTo(kx + 3, GROUND_Y - 64);
+        ctx.lineTo(kx, GROUND_Y - 40);
         ctx.closePath();
         ctx.fill();
       }
     } else if (item.kind === 'rollingPin') {
-      // A rolling pin on a low stand: duck under it.
+      // A rolling pin on a low stand: duck under it. The pin sits at y 401-419.
       ctx.fillStyle = '#6b4a2a';
-      ctx.fillRect(x + 2, GROUND_Y - 34, 5, 34);
-      ctx.fillRect(x + item.w - 7, GROUND_Y - 34, 5, 34);
+      ctx.fillRect(x + 2, GROUND_Y - 50, 5, 50);
+      ctx.fillRect(x + item.w - 7, GROUND_Y - 50, 5, 50);
       ctx.fillStyle = '#c98f5a';
       ctx.beginPath();
-      ctx.ellipse(x + item.w / 2, GROUND_Y - 30, item.w / 2 - 2, 9, 0, 0, Math.PI * 2);
+      ctx.ellipse(x + item.w / 2, GROUND_Y - 50, item.w / 2 - 2, 9, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = '#8a5a2b';
-      ctx.fillRect(x - 4, GROUND_Y - 33, 8, 6);
-      ctx.fillRect(x + item.w - 4, GROUND_Y - 33, 8, 6);
+      ctx.fillRect(x - 4, GROUND_Y - 53, 8, 6);
+      ctx.fillRect(x + item.w - 4, GROUND_Y - 53, 8, 6);
     }
   }
 }
